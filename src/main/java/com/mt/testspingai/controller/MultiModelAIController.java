@@ -1,8 +1,12 @@
 package mt.testspingai.controller;
 
+import com.alibaba.cloud.ai.dashscope.audio.tts.DashScopeAudioSpeechModel;
+import com.alibaba.cloud.ai.dashscope.audio.tts.DashScopeAudioSpeechOptions;
 import com.alibaba.cloud.ai.dashscope.image.DashScopeImageOptions;
 import jakarta.annotation.Nullable;
 import mt.testspingai.config.ChatClientRegistry;
+import org.springframework.ai.audio.tts.TextToSpeechPrompt;
+import org.springframework.ai.audio.tts.TextToSpeechResponse;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
@@ -37,15 +41,18 @@ public class MultiModelAIController {
     private final ChatClient customerServiceChatClient;
     private final ChatModel chatModel;
     private final ImageModel imageModel;
+    private final DashScopeAudioSpeechModel speechModel;
 
     public MultiModelAIController(ChatClientRegistry chatClientRegistry,
                                   @Qualifier("customerServiceChatClient") ChatClient customerServiceChatClient,
                                   @Qualifier("qwenChatModel") ChatModel chatModel,
-                                  @Qualifier("dashScopeImageModel") ImageModel imageModel) {
+                                  @Qualifier("dashScopeImageModel") ImageModel imageModel,
+                                  DashScopeAudioSpeechModel speechModel) {
         this.chatClientRegistry = chatClientRegistry;
         this.customerServiceChatClient = customerServiceChatClient;
         this.chatModel = chatModel;
         this.imageModel = imageModel;
+        this.speechModel = speechModel;
     }
 
     @GetMapping("/chat")
@@ -122,8 +129,8 @@ public class MultiModelAIController {
      * 调用百炼图片模型绘制。
      * qwen-image-3.0 默认同步返回图片 URL；只有显式 responseFormat=b64_json 才会带 base64。
      */
-    @GetMapping(path = "/bailian/text2Img", produces = "text/html;charset=UTF-8")
-    public String text2Img(@RequestParam(value = "message", defaultValue = "给我画个猫咪") String message) {
+    @GetMapping(path = "/bailian/text2img")
+    public String text2img(@RequestParam(value = "message", defaultValue = "给我画个猫咪") String message) {
         ImageResponse response = imageModel.call(
                 new ImagePrompt(message,
                         DashScopeImageOptions.builder()
@@ -153,5 +160,24 @@ public class MultiModelAIController {
                     + "\" alt=\"generated\" style=\"max-width:100%;\"/></body></html>";
         }
         return "<html><body><p>图片生成结果为空，未拿到 URL 或 Base64。</p></body></html>";
+    }
+
+    /**
+     * 使用阿里云百炼语音合成
+     * @param message
+     * @return
+     */
+    @GetMapping(path = "/bailian/text2audio", produces = "audio/mpeg")
+    public byte[] text2audio(@RequestParam(value = "message", defaultValue = "你好，欢迎使用阿里云百炼语音合成。") String message) {
+        DashScopeAudioSpeechOptions dashScopeAudioSpeechOptions = DashScopeAudioSpeechOptions.builder()
+                .model("qwen-audio-3.1-tts-flash")
+                .voice("longanhuan_v3.1")
+                .format("mp3")
+                .sampleRate(22050)
+                .build();
+
+        TextToSpeechResponse response = speechModel.call(new TextToSpeechPrompt(message, dashScopeAudioSpeechOptions));
+
+        return response.getResult().getOutput();
     }
 }
