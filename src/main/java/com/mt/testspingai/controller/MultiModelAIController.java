@@ -1,10 +1,15 @@
 package mt.testspingai.controller;
 
+import com.alibaba.cloud.ai.dashscope.audio.transcription.DashScopeAudioTranscriptionModel;
+import com.alibaba.cloud.ai.dashscope.audio.transcription.DashScopeAudioTranscriptionOptions;
+import com.alibaba.cloud.ai.dashscope.audio.transcription.DashScopeAudioTranscriptionPrompt;
+import com.alibaba.cloud.ai.dashscope.audio.transcription.DashScopeAudioTranscriptionPrompt.TranscriptionUserMessage;
 import com.alibaba.cloud.ai.dashscope.audio.tts.DashScopeAudioSpeechModel;
 import com.alibaba.cloud.ai.dashscope.audio.tts.DashScopeAudioSpeechOptions;
 import com.alibaba.cloud.ai.dashscope.image.DashScopeImageOptions;
 import jakarta.annotation.Nullable;
 import mt.testspingai.config.ChatClientRegistry;
+import org.springframework.ai.audio.transcription.AudioTranscriptionResponse;
 import org.springframework.ai.audio.tts.TextToSpeechPrompt;
 import org.springframework.ai.audio.tts.TextToSpeechResponse;
 import org.springframework.ai.chat.client.ChatClient;
@@ -20,6 +25,7 @@ import org.springframework.ai.image.ImageResponse;
 import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -27,6 +33,9 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.HtmlUtils;
 import reactor.core.publisher.Flux;
 
+import java.io.IOException;
+import java.util.Base64;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -42,17 +51,20 @@ public class MultiModelAIController {
     private final ChatModel chatModel;
     private final ImageModel imageModel;
     private final DashScopeAudioSpeechModel speechModel;
+    private final DashScopeAudioTranscriptionModel transcriptionModel;
 
     public MultiModelAIController(ChatClientRegistry chatClientRegistry,
                                   @Qualifier("customerServiceChatClient") ChatClient customerServiceChatClient,
                                   @Qualifier("qwenChatModel") ChatModel chatModel,
                                   @Qualifier("dashScopeImageModel") ImageModel imageModel,
-                                  DashScopeAudioSpeechModel speechModel) {
+                                  DashScopeAudioSpeechModel speechModel,
+                                  DashScopeAudioTranscriptionModel transcriptionModel) {
         this.chatClientRegistry = chatClientRegistry;
         this.customerServiceChatClient = customerServiceChatClient;
         this.chatModel = chatModel;
         this.imageModel = imageModel;
         this.speechModel = speechModel;
+        this.transcriptionModel = transcriptionModel;
     }
 
     @GetMapping("/chat")
@@ -93,6 +105,7 @@ public class MultiModelAIController {
                 new Prompt(
                         message,
                         OpenAiChatOptions.builder()
+                                // 模型可以通过读取yaml，此处通过硬编码做测试
                                 .model("qwen-plus")
                                 .temperature(0.7)
                                 .build()
@@ -110,6 +123,7 @@ public class MultiModelAIController {
         return chatModel.stream(
                 new Prompt(message,
                         OpenAiChatOptions.builder()
+                                // 模型可以通过读取yaml，此处通过硬编码做测试
                                 .model("qwen-plus")
                                 .temperature(0.7)
                                 .build()
@@ -134,6 +148,7 @@ public class MultiModelAIController {
         ImageResponse response = imageModel.call(
                 new ImagePrompt(message,
                         DashScopeImageOptions.builder()
+                                // 模型可以通过读取yaml，此处通过硬编码做测试
                                 .model("qwen-image-3.0")
                                 .n(1)
                                 .size("1024*1024")
@@ -170,6 +185,7 @@ public class MultiModelAIController {
     @GetMapping(path = "/bailian/text2audio", produces = "audio/mpeg")
     public byte[] text2audio(@RequestParam(value = "message", defaultValue = "你好，欢迎使用阿里云百炼语音合成。") String message) {
         DashScopeAudioSpeechOptions dashScopeAudioSpeechOptions = DashScopeAudioSpeechOptions.builder()
+                // 模型可以通过读取yaml，此处通过硬编码做测试
                 .model("qwen-audio-3.1-tts-flash")
                 .voice("longanhuan_v3.1")
                 .format("mp3")
@@ -177,6 +193,51 @@ public class MultiModelAIController {
                 .build();
 
         TextToSpeechResponse response = speechModel.call(new TextToSpeechPrompt(message, dashScopeAudioSpeechOptions));
+
+        return response.getResult().getOutput();
+    }
+
+    /**
+     * 使用阿里云百炼语音转文本
+     * @return
+     */
+    @GetMapping(path = "/bailian/audio2text", produces = "text/plain;charset=UTF-8")
+    public String audio2text(@RequestParam(value = "audioUrl", required = false) String audioUrl) throws IOException {
+        String audioData;
+        String format;
+        int sampleRate;
+
+        // 公网 URL / Data URI 可直接提交；本地文件必须转成 Base64 Data URI，百炼才能读到音频。
+        if (audioUrl != null && (audioUrl.startsWith("http://") || audioUrl.startsWith("https://")
+                || audioUrl.startsWith("data:"))) {
+            audioData = audioUrl;
+            format = (audioUrl.contains(".mp3") || audioUrl.startsWith("data:audio/mpeg")) ? "mp3" : "wav";
+            sampleRate = format.equals("mp3") ? 22050 : 16000;
+        } else {
+            ClassPathResource localAudio = new ClassPathResource("testingFile/testText2Audio.mp3");
+            audioData = "data:audio/mpeg;base64,"
+                    + Base64.getEncoder().encodeToString(localAudio.getContentAsByteArray());
+            format = "mp3";
+            sampleRate = 22050;
+        }
+
+        DashScopeAudioTranscriptionOptions dashScopeAudioTranscriptionOptions = DashScopeAudioTranscriptionOptions.builder()
+                // 模型可以通过读取yaml，此处通过硬编码做测试
+                .model("qwen-audio-3.1-asr-flash")
+                .format(format)
+                .sampleRate(sampleRate)
+                .build();
+
+        var message = new TranscriptionUserMessage(List.of(
+                new TranscriptionUserMessage.Content(
+                        "input_audio",
+                        new TranscriptionUserMessage.InputAudio(audioData, dashScopeAudioTranscriptionOptions.getFormat())
+                )
+        ));
+
+        AudioTranscriptionResponse response = transcriptionModel.call(
+                new DashScopeAudioTranscriptionPrompt(dashScopeAudioTranscriptionOptions, message)
+        );
 
         return response.getResult().getOutput();
     }

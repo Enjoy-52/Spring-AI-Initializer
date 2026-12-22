@@ -67,6 +67,7 @@ spring:
         enabled: true
         model: qwen-image-3.0
       audio:
+        # 文本转语音
         speech:
           model: qwen-audio-3.1-tts-flash
           voice: longanhuan_v3.1
@@ -75,6 +76,11 @@ spring:
           volume: 50
           rate: 1.0
           pitch: 1.0
+        # 语音转文本
+        transcription:
+          model: qwen-audio-3.1-asr-flash
+          format: mp3
+          sample-rate: 22050
     openai:
       # 从环境变量 OPENAI_KEY 读取，请自行配置
       api-key: ${OPENAI_KEY}
