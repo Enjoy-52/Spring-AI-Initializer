@@ -1,0 +1,36 @@
+# 单模型 ChatGPT 测试：--spring.profiles.active=chatgpt
+# 注意：需与 multi 互斥，不要写成 multi,chatgpt
+#
+# 以下 ${...} 均从操作系统环境变量读取，请自行在本机环境变量中配置。
+# 配置完成后需重启 IDEA / 终端，进程才能读到新值。
+# 必填：
+#   OPENAI_KEY         OpenAI API Key
+# 选填（不配则使用冒号后的默认值）：
+#   OPENAI_MODEL       ChatGPT 对话模型，默认 gpt-4o-mini
+#   DASHSCOPE_API_KEY  阿里云百炼 / 通义千问 API Key（本 profile 保留配置，默认对话仍走 ChatGPT）
+#   DASHSCOPE_BASE_URL 千问兼容接口地址
+#   QWEN_MODEL         千问对话模型，默认 qwen-plus
+#   OPEN_AI_KEY        中转服务 API Key
+#   OPEN_AI_URL        中转服务地址
+test-spring-ai:
+  qwen:
+    # 从环境变量 DASHSCOPE_API_KEY 读取，请自行配置
+    key: ${DASHSCOPE_API_KEY:}
+    # 从环境变量 DASHSCOPE_BASE_URL 读取，未配置时使用下方默认地址
+    url: ${DASHSCOPE_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+    # 从环境变量 QWEN_MODEL 读取，未配置时默认 qwen-plus
+    model: ${QWEN_MODEL:qwen-plus}
+  aicore:
+    # 从环境变量 OPEN_AI_KEY / OPEN_AI_URL 读取，请自行配置
+    key: ${OPEN_AI_KEY:}
+    url: ${OPEN_AI_URL:}
+
+spring:
+  ai:
+    openai:
+      # 从环境变量 OPENAI_KEY 读取，请自行配置
+      api-key: ${OPENAI_KEY}
+      base-url: https://api.openai.com/v1
+      chat:
+        # 从环境变量 OPENAI_MODEL 读取，未配置时默认 gpt-4o-mini
+        model: ${OPENAI_MODEL:gpt-4o-mini}

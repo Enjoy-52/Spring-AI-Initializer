@@ -1,0 +1,72 @@
+# 注意：当前默认激活的 profile 是 multi，本文件不会自动加载。
+# 若要使用本文件，需将 spring.profiles.active 改为 multi-model。
+#
+# 以下 ${...} 均从操作系统环境变量读取，请自行在本机环境变量中配置。
+# 配置完成后需重启 IDEA / 终端，进程才能读到新值。
+# 必填：
+#   DASHSCOPE_API_KEY  阿里云百炼 / 通义千问 API Key（对话、文生图都要用）
+#   OPENAI_KEY         OpenAI API Key（调用 ChatGPT 时需要）
+# 选填（不配则使用冒号后的默认值）：
+#   DASHSCOPE_BASE_URL 千问兼容接口地址，默认 https://dashscope.aliyuncs.com/compatible-mode/v1
+#   QWEN_MODEL         千问对话模型，默认 qwen-plus
+#   OPENAI_MODEL       ChatGPT 对话模型，默认 gpt-4o-mini
+#   HTTP_PROXY_HOST    访问 ChatGPT 的代理主机，默认 127.0.0.1
+#   HTTP_PROXY_PORT    访问 ChatGPT 的代理端口，默认 7877
+#   OPEN_AI_KEY        中转服务 API Key（启用 aicore 时需要自行配置）
+#   OPEN_AI_URL        中转服务地址（启用 aicore 时需要自行配置）
+#   AICORE_MODEL       中转服务模型名，默认 gpt-4o-mini
+#
+# 多模型共用配置
+test-spring-ai:
+  default-provider: qwen
+  providers:
+    # ChatGPT（需翻墙或/代理/TUN；账号需有余额，调用API才不报 429，否则会出错）
+    openai:
+      enabled: true
+      # 从环境变量 OPENAI_KEY 读取，请自行配置
+      api-key: ${OPENAI_KEY:}
+      base-url: https://api.openai.com/v1
+      # 从环境变量 OPENAI_MODEL 读取，未配置时默认 gpt-4o-mini
+      model: ${OPENAI_MODEL:gpt-4o-mini}
+      proxy-enabled: true
+      # 从环境变量 HTTP_PROXY_HOST 读取，未配置时默认 127.0.0.1
+      proxy-host: ${HTTP_PROXY_HOST:127.0.0.1}
+      # Clash Plus 本机代理端口（见设置页）
+      # 从环境变量 HTTP_PROXY_PORT 读取，未配置时默认 7877
+      proxy-port: ${HTTP_PROXY_PORT:7877}
+    # 通义千问（国内直连，不走代理）
+    qwen:
+      enabled: true
+      # 从环境变量 DASHSCOPE_API_KEY 读取，请自行配置
+      api-key: ${DASHSCOPE_API_KEY:}
+      # 从环境变量 DASHSCOPE_BASE_URL 读取，未配置时使用下方默认地址
+      base-url: ${DASHSCOPE_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+      # 从环境变量 QWEN_MODEL 读取，未配置时默认 qwen-plus
+      model: ${QWEN_MODEL:qwen-plus}
+      proxy-enabled: false
+    # 中转（OpenAI 兼容）
+    aicore:
+      enabled: false
+      # 从环境变量 OPEN_AI_KEY / OPEN_AI_URL 读取，启用该提供方时请自行配置
+      api-key: ${OPEN_AI_KEY:}
+      base-url: ${OPEN_AI_URL:}
+      # 从环境变量 AICORE_MODEL 读取，未配置时默认 gpt-4o-mini
+      model: ${AICORE_MODEL:gpt-4o-mini}
+      proxy-enabled: false
+
+spring:
+  ai:
+    # 关闭默认单 ChatModel，改用 MultiModelAIConfig 手动注册
+    model:
+      chat: none
+      image: dashscope
+    dashscope:
+      # 从环境变量 DASHSCOPE_API_KEY 读取，请自行配置
+      api-key: ${DASHSCOPE_API_KEY}
+      image:
+        enabled: true
+        model: qwen-image-3.0-pro
+    openai:
+      # 从环境变量 OPENAI_KEY 读取，请自行配置
+      api-key: ${OPENAI_KEY}
+      base-url: https://api.openai.com/v1
