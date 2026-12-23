@@ -1,31 +1,8 @@
----
-title: "【三】Spring AI 切换通义千问：兼容接口与 /v1"
-author: CodeCaptain
-tags: Spring AI,通义千问,DashScope,百炼
-summary: 说明如何把对话切到百炼兼容接口。重点是 DASHSCOPE_API_KEY、compatible-mode/v1，以及 DashScope 404 Unknown 的处理。
-series: Spring AI 实战
-series_index: https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs
-published: 2026-12-18
-updated: 2026-12-22
----
-
 # 【三】Spring AI 切换通义千问：兼容接口与 /v1
-
-> **作者**：CodeCaptain  
-> **系列**：[Spring AI 实战](https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs) · 第 3 篇  
-> **阅读对象**：Java / Spring Boot 开发者  
-> **摘要**：说明如何把对话切到百炼兼容接口。重点是 DASHSCOPE_API_KEY、compatible-mode/v1，以及 DashScope 404 Unknown 的处理。
-
----
 
 ## 背景
 
-ChatGPT 在国内网络下经常超时，很多人会问：换成通义千问是否可行？答案是可行。这几天正好把对话从 OpenAI 切到百炼兼容接口，现把 2026-12-16 提出、2026-12-18 跑通的操作步骤整理出来。
-
-本篇对应时间：
-
-- **2026-12-16 15:02** 确认千问可替换 ChatGPT；
-- **2026-12-18 10:52 ~ 11:08** 启动项目并处理 DashScope `404 Unknown`。
+ChatGPT 在国内网络下经常超时，换成通义千问是否可行？我这边试过，兼容接口可以跑。关键是地址要带 `/v1`，当时还遇到过 DashScope `404 Unknown`。
 
 千问对话样例最终落在多模型配置里，默认 provider 为 `qwen`。
 
@@ -130,6 +107,12 @@ http://localhost:9090/ai/providers
 http://localhost:9090/ai/chat?message=你是谁&provider=qwen
 ```
 
+## 效果截图
+
+默认 `multi` 启动后，访问 `/ai/chat?message=你是谁`，千问会直接回复：
+
+![通义千问对话效果](images/03-qwen-chat.png)
+
 ## 排错说明
 
 | 现象 | 原因 | 处理 |
@@ -139,34 +122,6 @@ http://localhost:9090/ai/chat?message=你是谁&provider=qwen
 | 模型不存在 | 模型名写错，或控制台未开通 | 先用 `qwen-plus` |
 | 启动时报未注册任何可用模型 | `api-key`、`base-url`、`model` 有空值 | 检查 yaml 和环境变量 |
 
-至此，千问对话已经可以替代 ChatGPT 完成本地测试。下一篇把 ChatGPT 和千问做成可切换的多模型接入。
+综上，千问对话已经可以替代 ChatGPT 完成本地测试。下一篇把 ChatGPT 和千问做成可切换的多模型接入。
 
-有问题可以评论区留言，或邮件联系：code_captain@163.com
-
-**关于作者**
-
-CodeCaptain/刘晔瑛，能源物联网产品公司技术副总/自由游戏全栈开发者。
-
-技术特点：极客+极致用户体验师，技术布道师。
-
-邮箱：code_captain@163.com | cavan.liu@mt-soft.com
-
-GitHub：https://github.com/Enjoy-52/Spring-AI-Initializer
-
-**版权声明**
-
-本文为原创内容，转载请注明出处：[文章链接]
-
----
-
-## 如何联系我
-
-- **评论区留言**（推荐，便于其他读者共同学习）；
-- **CSDN 博客**：[CodeCaptain](https://blog.csdn.net/mimica247706624)；
-- **系列文章导航**：[Spring AI 实战](https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs)
-
----
-
-**更新记录**：
-- 首次发布：2026-12-18
-- 最后修改：2026-12-22
+有问题可以联系我：code_captain@163.com

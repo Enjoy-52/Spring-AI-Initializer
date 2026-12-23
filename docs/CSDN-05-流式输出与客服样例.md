@@ -1,34 +1,14 @@
----
-title: "【五】Spring AI 流式输出与客服样例"
-author: CodeCaptain
-tags: Spring AI,流式输出,ChatClient,客服
-summary: 整理 /ai/stream 与 /ai/customer-service 的加入过程和验证步骤，并说明 multi 与 chatgpt 两套入口如何切换。
-series: Spring AI 实战
-series_index: https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs
-published: 2026-12-18
-updated: 2026-12-22
----
-
 # 【五】Spring AI 流式输出与客服样例
-
-> **作者**：CodeCaptain  
-> **系列**：[Spring AI 实战](https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs) · 第 5 篇  
-> **阅读对象**：Java / Spring Boot 开发者  
-> **摘要**：整理 /ai/stream 与 /ai/customer-service 的加入过程和验证步骤，并说明 multi 与 chatgpt 两套入口如何切换。
-
----
 
 ## 背景
 
-多模型对话打通后，还需要两类常用样例：流式输出，以及带系统提示词的客服角色。这几天正好把这两段样例补齐，现把 **2026-12-18 14:38 ~ 14:49** 的操作步骤整理出来。
+多模型对话打通后，还需要两类常用样例：流式输出，以及带系统提示词的客服角色。当时请求 `/ai/stream` 出现过 404，多半是 profile 没对上，或者应用还在跑旧代码。
 
 对应样例：
 
 - `application-chatgpt.yaml`：保留 ChatGPT 单模型测试；
 - `/ai/stream`：流式返回；
 - `/ai/customer-service`：电商客服角色。
-
-当时请求 `http://localhost:9090/ai/stream?message=这个创始人你知道吗？` 出现过 404。原因通常是当前 profile 下的控制器没有挂上这个接口，或者应用还在跑旧代码。
 
 ## 工作流程
 
@@ -105,6 +85,16 @@ http://localhost:9090/ai/stream?message=介绍一下你自己&provider=qwen
 
 然后再访问同样路径。chatgpt 模式下没有 `provider` 参数。
 
+## 效果截图
+
+流式接口最终会把完整回复显示在页面上：
+
+![流式对话效果](images/05-stream.png)
+
+客服接口会按设定角色回答创始人信息：
+
+![客服样例效果](images/05-customer-service.png)
+
 ## 排错说明
 
 | 现象 | 原因 | 处理 |
@@ -113,34 +103,6 @@ http://localhost:9090/ai/stream?message=介绍一下你自己&provider=qwen
 | 改了代码仍 404 | 旧进程还在 | 停掉 9090 后重新启动 |
 | 客服回答不像设定角色 | 打到了普通 `chatClient` | 确认注入的是 `customerServiceChatClient` |
 
-至此，流式输出和客服样例可以一起验证。下一篇改为直接注入 `ChatModel`，演示更底层的调用方式。
+综上，流式输出和客服样例可以一起验证。下一篇改为直接注入 `ChatModel`。
 
-有问题可以评论区留言，或邮件联系：code_captain@163.com
-
-**关于作者**
-
-CodeCaptain/刘晔瑛，能源物联网产品公司技术副总/自由游戏全栈开发者。
-
-技术特点：极客+极致用户体验师，技术布道师。
-
-邮箱：code_captain@163.com | cavan.liu@mt-soft.com
-
-GitHub：https://github.com/Enjoy-52/Spring-AI-Initializer
-
-**版权声明**
-
-本文为原创内容，转载请注明出处：[文章链接]
-
----
-
-## 如何联系我
-
-- **评论区留言**（推荐，便于其他读者共同学习）；
-- **CSDN 博客**：[CodeCaptain](https://blog.csdn.net/mimica247706624)；
-- **系列文章导航**：[Spring AI 实战](https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs)
-
----
-
-**更新记录**：
-- 首次发布：2026-12-18
-- 最后修改：2026-12-22
+有问题可以联系我：code_captain@163.com

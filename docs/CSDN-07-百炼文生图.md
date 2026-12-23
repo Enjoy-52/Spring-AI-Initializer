@@ -1,34 +1,14 @@
----
-title: "【七】百炼文生图：qwen-image-3.0 实战"
-author: CodeCaptain
-tags: Spring AI,百炼,文生图,qwen-image
-summary: 按 2026-12-22 上午的文生图样例，说明 DashScope ImageModel 接入、环境变量映射，以及默认返回 URL 时页面空白的原因。
-series: Spring AI 实战
-series_index: https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs
-published: 2026-12-22
-updated: 2026-12-22
----
-
 # 【七】百炼文生图：qwen-image-3.0 实战
-
-> **作者**：CodeCaptain  
-> **系列**：[Spring AI 实战](https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs) · 第 7 篇  
-> **阅读对象**：Java / Spring Boot 开发者  
-> **摘要**：按 2026-12-22 上午的文生图样例，说明 DashScope ImageModel 接入、环境变量映射，以及默认返回 URL 时页面空白的原因。
-
----
 
 ## 背景
 
-对话跑通之后，下一步是让模型画图。这几天正好把百炼文生图接到项目里（已实现），现把 **2026-12-22 10:57 ~ 12:08** 的操作步骤整理出来，希望能对需要解决该问题的同学有所帮助。
+对话跑通之后，下一步是让模型画图。百炼文生图接到项目里之后，当时访问接口出现过“没有反应”：HTTP 200，但页面是空的。原因是 `qwen-image-3.0` 默认同步返回图片 URL，代码却只取了 `b64_json`。
 
 对应样例：
 
 - `pom.xml` 增加 `spring-ai-alibaba-starter-dashscope`
 - `application.yaml` 打开 `spring.ai.dashscope.image`
 - `/ai/bailian/text2img` 调用 `qwen-image-3.0`
-
-当时访问 `http://localhost:9090/ai/bailian/text2Img` 出现过“没有反应”。接口其实已经返回 HTTP 200，但响应体长度为 0。原因是 `qwen-image-3.0` 默认同步返回图片 URL，代码却只取了 `b64_json`。
 
 ## 工作流程
 
@@ -163,6 +143,16 @@ http://localhost:9090/ai/bailian/text2img?message=给我画个猫咪
 
 成功时页面会直接显示图片。生成通常需要几十秒，等待期间浏览器会一直转圈，这是同步调用的正常现象。
 
+## 效果截图
+
+访问 `/ai/bailian/text2img?message=给我画个猫咪` 后，页面直接展示生成结果：
+
+![百炼文生图页面效果](images/07-text2img.png)
+
+下面是同一次请求生成的原图：
+
+![qwen-image-3.0 生成的猫咪图](images/07-text2img-cat.png)
+
 ## 排错说明
 
 | 现象 | 原因 | 处理 |
@@ -172,34 +162,6 @@ http://localhost:9090/ai/bailian/text2img?message=给我画个猫咪
 | 401 / Key 无效 | yaml 没有把 `DASHSCOPE_API_KEY` 映射到 `spring.ai.dashscope.api-key` | 按步骤 2 补配置 |
 | 配置写在 `application-multi-model.yaml` 却不生效 | 默认 profile 是 `multi`，这份文件不会加载 | 把配置同步到 `application.yaml` |
 
-至此，百炼文生图样例已经可以在浏览器里直接出图。下一篇继续接文生音频。
+综上，百炼文生图已经可以在浏览器里直接出图。下一篇继续接文生音频。
 
-有问题可以评论区留言，或邮件联系：code_captain@163.com
-
-**关于作者**
-
-CodeCaptain/刘晔瑛，能源物联网产品公司技术副总/自由游戏全栈开发者。
-
-技术特点：极客+极致用户体验师，技术布道师。
-
-邮箱：code_captain@163.com | cavan.liu@mt-soft.com
-
-GitHub：https://github.com/Enjoy-52/Spring-AI-Initializer
-
-**版权声明**
-
-本文为原创内容，转载请注明出处：[文章链接]
-
----
-
-## 如何联系我
-
-- **评论区留言**（推荐，便于其他读者共同学习）；
-- **CSDN 博客**：[CodeCaptain](https://blog.csdn.net/mimica247706624)；
-- **系列文章导航**：[Spring AI 实战](https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs)
-
----
-
-**更新记录**：
-- 首次发布：2026-12-22
-- 最后修改：2026-12-22
+有问题可以联系我：code_captain@163.com

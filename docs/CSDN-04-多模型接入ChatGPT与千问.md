@@ -1,35 +1,17 @@
----
-title: "【四】Spring AI 多模型接入：ChatGPT 与千问共用"
-author: CodeCaptain
-tags: Spring AI,多模型,ChatGPT,通义千问
-summary: 按 2026-12-18 加入的多模型样例，说明 provider 注册表、profile 隔离、按提供方代理，以及默认配置应写在 application.yaml。
-series: Spring AI 实战
-series_index: https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs
-published: 2026-12-18
-updated: 2026-12-22
----
-
 # 【四】Spring AI 多模型接入：ChatGPT 与千问共用
-
-> **作者**：CodeCaptain  
-> **系列**：[Spring AI 实战](https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs) · 第 4 篇  
-> **阅读对象**：Java / Spring Boot 开发者  
-> **摘要**：按 2026-12-18 加入的多模型样例，说明 provider 注册表、profile 隔离、按提供方代理，以及默认配置应写在 application.yaml。
-
----
 
 ## 背景
 
-千问能跑通之后，需求变成：保留千问，同时还能切回 ChatGPT，最好再留一个 OpenAI 兼容中转。这几天正好把多模型样例补上（已实现），现把 **2026-12-18 11:43 ~ 14:42** 的接入步骤分享出来。
+千问能跑通之后，需求就变成：保留千问，同时还能切回 ChatGPT，最好再留一个 OpenAI 兼容中转。下面把多模型接入时的配置和踩坑记下来。
 
-当天新增样例文件：
+新增样例文件：
 
-- `AiProviderProperties.java`：2026-12-18 11:43
-- `ChatClientRegistry.java`：2026-12-18 11:44
-- `application-multi-model.yaml`：2026-12-18 12:06
-- `MultiModelAIConfig.java`：2026-12-18 12:07
-- `MultiModelAIController.java`：2026-12-18 12:07
-- `application-chatgpt.yaml`：2026-12-18 14:38，用于保留单模型 ChatGPT 测试
+- `AiProviderProperties.java`
+- `ChatClientRegistry.java`
+- `application-multi-model.yaml`
+- `MultiModelAIConfig.java`
+- `MultiModelAIController.java`
+- `application-chatgpt.yaml`，用于保留单模型 ChatGPT 测试
 
 ## 工作流程
 
@@ -159,38 +141,24 @@ http://localhost:9090/ai/chat?message=你是谁&provider=openai
 2. 本机代理已启动；
 3. `HTTP_PROXY_PORT` 与代理软件端口一致。
 
+## 效果截图
+
+`/ai/providers` 返回当前已启用的提供方：
+
+![多模型 providers 列表](images/04-providers.png)
+
+不传 `provider` 时默认走千问：
+
+![默认 provider 走千问](images/03-qwen-chat.png)
+
+当前本机调用 `provider=openai` 返回 500，说明 ChatGPT 这一路还要继续核对代理和额度：
+
+![调用 openai 返回 500](images/02-openai-500.png)
+
 ## 配置阅读说明
 
 `application.yaml` 是默认启动文件。`application-chatgpt.yaml` 只在 `--spring.profiles.active=chatgpt` 时生效。`application-multi-model.yaml` 是保留配置，默认不加载。如果发现“默认配置不见了”，先看当前 active profile，再看是不是读到了另一份 yaml。
 
-至此，ChatGPT 与千问已经可以在同一套接口里切换。下一篇补流式输出和客服样例。
+综上，ChatGPT 与千问已经可以在同一套接口里切换。当前本机 `provider=openai` 仍返回 500，代理和额度还要继续核对。下一篇补流式输出和客服样例。
 
-有问题可以评论区留言，或邮件联系：code_captain@163.com
-
-**关于作者**
-
-CodeCaptain/刘晔瑛，能源物联网产品公司技术副总/自由游戏全栈开发者。
-
-技术特点：极客+极致用户体验师，技术布道师。
-
-邮箱：code_captain@163.com | cavan.liu@mt-soft.com
-
-GitHub：https://github.com/Enjoy-52/Spring-AI-Initializer
-
-**版权声明**
-
-本文为原创内容，转载请注明出处：[文章链接]
-
----
-
-## 如何联系我
-
-- **评论区留言**（推荐，便于其他读者共同学习）；
-- **CSDN 博客**：[CodeCaptain](https://blog.csdn.net/mimica247706624)；
-- **系列文章导航**：[Spring AI 实战](https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs)
-
----
-
-**更新记录**：
-- 首次发布：2026-12-18
-- 最后修改：2026-12-22
+有问题可以联系我：code_captain@163.com

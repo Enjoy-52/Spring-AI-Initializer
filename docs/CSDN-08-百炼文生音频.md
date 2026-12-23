@@ -1,32 +1,13 @@
----
-title: "【八】百炼文生音频：语音合成实战"
-author: CodeCaptain
-tags: Spring AI,百炼,语音合成,TTS
-summary: 整理 2026-12-22 下午加入的 TTS 样例，覆盖模型音色配套、同步 call 调用，以及 /ai/bailian/text2audio 的验证步骤。
-series: Spring AI 实战
-series_index: https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs
-published: 2026-12-22
-updated: 2026-12-22
----
-
 # 【八】百炼文生音频：语音合成实战
-
-> **作者**：CodeCaptain  
-> **系列**：[Spring AI 实战](https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs) · 第 8 篇  
-> **阅读对象**：Java / Spring Boot 开发者  
-> **摘要**：整理 2026-12-22 下午加入的 TTS 样例，覆盖模型音色配套、同步 call 调用，以及 /ai/bailian/text2audio 的验证步骤。
-
----
 
 ## 背景
 
-文生图完成之后，下一段样例是把文字转成语音。这几天正好把百炼 TTS 接到项目里，现把 **2026-12-22 15:23 ~ 15:41** 的操作步骤整理出来。
+文生图完成之后，下一段样例是把文字转成语音。模型和音色必须配套，配错了会直接失败。
 
 对应样例：
 
 - `MultiModelAIController` 新增 `/ai/bailian/text2audio`
-- `application-multi-model.yaml` 增加 speech 配置
-- 提交记录：`35b3927`
+- speech 相关配置
 
 当前默认启动文件仍是 `application.yaml`。控制器里已经写死了模型和音色，所以接口可以调用；如果希望默认配置也带上 TTS 参数，建议把同样配置补进 `application.yaml`。
 
@@ -159,6 +140,14 @@ http://localhost:9090/ai/bailian/text2audio?message=你好，欢迎使用百炼�
 
 浏览器会下载或直接播放 mp3。也可以先保存成文件再听。
 
+## 效果截图
+
+访问 `/ai/bailian/text2audio?message=你好，欢迎使用百炼语音合成` 后，浏览器会出现音频播放器：
+
+![百炼文生音频播放效果](images/08-text2audio.png)
+
+本次生成的音频文件也一并放在 `docs/images/08-text2audio.mp3`，可直接下载试听。
+
 ## 排错说明
 
 | 现象 | 原因 | 处理 |
@@ -168,34 +157,6 @@ http://localhost:9090/ai/bailian/text2audio?message=你好，欢迎使用百炼�
 | 配置改了却没变化 | 改到了未激活的 yaml | 同步到 `application.yaml` 并重启 |
 | 返回空音频 | `getResult()` 或 `getOutput()` 为空 | 先看服务端日志和百炼返回 |
 
-至此，文生音频样例已经可以按文本直接出声。下一篇说明音频转文字的当前进度和后续步骤。
+综上，文生音频已经可以按文本直接出声。下一篇继续做音频转文字。
 
-有问题可以评论区留言，或邮件联系：code_captain@163.com
-
-**关于作者**
-
-CodeCaptain/刘晔瑛，能源物联网产品公司技术副总/自由游戏全栈开发者。
-
-技术特点：极客+极致用户体验师，技术布道师。
-
-邮箱：code_captain@163.com | cavan.liu@mt-soft.com
-
-GitHub：https://github.com/Enjoy-52/Spring-AI-Initializer
-
-**版权声明**
-
-本文为原创内容，转载请注明出处：[文章链接]
-
----
-
-## 如何联系我
-
-- **评论区留言**（推荐，便于其他读者共同学习）；
-- **CSDN 博客**：[CodeCaptain](https://blog.csdn.net/mimica247706624)；
-- **系列文章导航**：[Spring AI 实战](https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs)
-
----
-
-**更新记录**：
-- 首次发布：2026-12-22
-- 最后修改：2026-12-22
+有问题可以联系我：code_captain@163.com

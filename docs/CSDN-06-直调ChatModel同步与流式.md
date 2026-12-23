@@ -1,33 +1,15 @@
----
-title: "【六】Spring AI 直调 ChatModel：同步与流式"
-author: CodeCaptain
-tags: Spring AI,ChatModel,流式,千问
-summary: 记录 2026-12-21 加入的 ChatModel 样例，说明 qwenChatModel 注册、/ai/chat/model 同步调用和 stream(Prompt) 的正确取文本方式。
-series: Spring AI 实战
-series_index: https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs
-published: 2026-12-21
-updated: 2026-12-22
----
-
 # 【六】Spring AI 直调 ChatModel：同步与流式
-
-> **作者**：CodeCaptain  
-> **系列**：[Spring AI 实战](https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs) · 第 6 篇  
-> **阅读对象**：Java / Spring Boot 开发者  
-> **摘要**：记录 2026-12-21 加入的 ChatModel 样例，说明 qwenChatModel 注册、/ai/chat/model 同步调用和 stream(Prompt) 的正确取文本方式。
-
----
 
 ## 背景
 
-`ChatClient` 适合快速写业务接口。如果要自己组装 `Prompt`、指定 temperature，或者直接观察 `ChatResponse`，就需要注入 `ChatModel`。这几天正好补了这组样例，现把 **2026-12-21 16:09 ~ 16:25** 的操作步骤整理出来。
+`ChatClient` 适合快速写业务接口。如果要自己组装 `Prompt`、指定 temperature，或者直接看 `ChatResponse`，就需要注入 `ChatModel`。
 
 对应接口：
 
 - `/ai/chat/model`
 - `/ai/chat/model/stream`
 
-当天先出现 `/ai/chat/model` 404，随后启动失败，日志分别是 `AIController` 和 `MultiModelAIController` 找不到 `ChatModel` Bean。
+当时先出现 `/ai/chat/model` 404，随后启动失败，日志分别是 `AIController` 和 `MultiModelAIController` 找不到 `ChatModel` Bean。
 
 ## 工作流程
 
@@ -137,6 +119,16 @@ http://localhost:9090/ai/chat/model?message=你知道复旦MBA吗？
 http://localhost:9090/ai/chat/model/stream?message=你知道复旦MBA吗？
 ```
 
+## 效果截图
+
+同步调用 `ChatModel`：
+
+![ChatModel 同步调用效果](images/06-chat-model.png)
+
+流式调用 `ChatModel`：
+
+![ChatModel 流式调用效果](images/06-chat-model-stream.png)
+
 ## 排错说明
 
 | 现象 | 原因 | 处理 |
@@ -146,34 +138,6 @@ http://localhost:9090/ai/chat/model/stream?message=你知道复旦MBA吗？
 | 启动失败且指向 AIController | profile 与注入条件不一致 | multi 和 chatgpt 分开启动 |
 | 流式无输出 | 取错了返回类型 | `stream(Prompt)` 先取 `ChatResponse` |
 
-至此，ChatClient 和 ChatModel 两套调用样例都齐了。下一篇开始接百炼文生图。
+综上，ChatClient 和 ChatModel 两套调用样例都齐了。下一篇开始接百炼文生图。
 
-有问题可以评论区留言，或邮件联系：code_captain@163.com
-
-**关于作者**
-
-CodeCaptain/刘晔瑛，能源物联网产品公司技术副总/自由游戏全栈开发者。
-
-技术特点：极客+极致用户体验师，技术布道师。
-
-邮箱：code_captain@163.com | cavan.liu@mt-soft.com
-
-GitHub：https://github.com/Enjoy-52/Spring-AI-Initializer
-
-**版权声明**
-
-本文为原创内容，转载请注明出处：[文章链接]
-
----
-
-## 如何联系我
-
-- **评论区留言**（推荐，便于其他读者共同学习）；
-- **CSDN 博客**：[CodeCaptain](https://blog.csdn.net/mimica247706624)；
-- **系列文章导航**：[Spring AI 实战](https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs)
-
----
-
-**更新记录**：
-- 首次发布：2026-12-21
-- 最后修改：2026-12-22
+有问题可以联系我：code_captain@163.com

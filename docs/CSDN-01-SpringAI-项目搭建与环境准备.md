@@ -1,28 +1,10 @@
----
-title: "【一】Spring AI 实战入门：项目搭建与环境准备"
-author: CodeCaptain
-tags: Spring AI,Spring Boot,Java,环境变量
-summary: 从 Spring Boot 脚手架到环境变量配置，整理 TestSpringAI 在 2026-12-16 的起步步骤，说明 Spring AI 2.x 地址必须带 /v1。
-series: Spring AI 实战
-series_index: https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs
-published: 2026-12-16
-updated: 2026-12-22
----
-
 # 【一】Spring AI 实战入门：项目搭建与环境准备
-
-> **作者**：CodeCaptain  
-> **系列**：[Spring AI 实战](https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs) · 第 1 篇  
-> **阅读对象**：Java / Spring Boot 开发者  
-> **摘要**：从 Spring Boot 脚手架到环境变量配置，整理 TestSpringAI 在 2026-12-16 的起步步骤，说明 Spring AI 2.x 地址必须带 /v1。
-
----
 
 ## 背景
 
-有一些同学刚接触 Spring AI，第一件事往往卡在工程怎么建、依赖怎么选、密钥怎么放。这几天正好把 `TestSpringAI` 从脚手架搭起来，现把 2026-12-16 当天的操作步骤整理出来，希望能对需要起步的同学有所帮助，有误之处敬请指正。
+有一些同学刚接触 Spring AI，第一件事往往卡在工程怎么建、依赖怎么选、密钥怎么放。下面把 `TestSpringAI` 起步时的步骤记下来，方便对照。有误之处敬请指正。
 
-本篇对应样例加入时间：**2026-12-16 11:00**。工程创建文件如下：
+工程创建时主要是这几个文件：
 
 - `pom.xml`
 - `src/main/resources/application.yaml`
@@ -165,34 +147,12 @@ Tomcat started on port 9090 (http)
 Started TestSpringAiApplication
 ```
 
-至此，工程已经能起来。下一篇开始补 ChatGPT 对话样例。
+## 效果截图
 
-有问题可以评论区留言，或邮件联系：code_captain@163.com
+当前默认 profile 是 `multi`，启动成功后可直接访问对话接口。下面是 2026-12-22 本机验证结果：
 
-**关于作者**
+![启动成功后访问 /ai/chat](images/01-startup-chat.png)
 
-CodeCaptain/刘晔瑛，能源物联网产品公司技术副总/自由游戏全栈开发者。
+综上，工程已经能起来。下一篇开始补 ChatGPT 对话样例。
 
-技术特点：极客+极致用户体验师，技术布道师。
-
-邮箱：code_captain@163.com | cavan.liu@mt-soft.com
-
-GitHub：https://github.com/Enjoy-52/Spring-AI-Initializer
-
-**版权声明**
-
-本文为原创内容，转载请注明出处：[文章链接]
-
----
-
-## 如何联系我
-
-- **评论区留言**（推荐，便于其他读者共同学习）；
-- **CSDN 博客**：[CodeCaptain](https://blog.csdn.net/mimica247706624)；
-- **系列文章导航**：[Spring AI 实战](https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs)
-
----
-
-**更新记录**：
-- 首次发布：2026-12-16
-- 最后修改：2026-12-22
+有问题可以联系我：code_captain@163.com

@@ -1,33 +1,15 @@
----
-title: "【二】Spring AI 接入 ChatGPT：对话接口与代理"
-author: CodeCaptain
-tags: Spring AI,ChatGPT,OpenAI,代理
-summary: 记录 2026-12-16 下午加入的 ChatGPT 对话样例，覆盖 ChatClient、/ai/chat、流式接口、本机代理和常见 404、超时、429 处理。
-series: Spring AI 实战
-series_index: https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs
-published: 2026-12-16
-updated: 2026-12-22
----
-
 # 【二】Spring AI 接入 ChatGPT：对话接口与代理
-
-> **作者**：CodeCaptain  
-> **系列**：[Spring AI 实战](https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs) · 第 2 篇  
-> **阅读对象**：Java / Spring Boot 开发者  
-> **摘要**：记录 2026-12-16 下午加入的 ChatGPT 对话样例，覆盖 ChatClient、/ai/chat、流式接口、本机代理和常见 404、超时、429 处理。
-
----
 
 ## 背景
 
-工程能启动之后，下一步就是把大模型真正调起来。这几天正好在做 ChatGPT 接入（已实现），现把 2026-12-16 下午加入的样例代码和操作步骤分享出来，希望能对需要解决该问题的同学有所帮助。
+工程能启动之后，下一步就是把大模型真正调起来。ChatGPT 这边我按 `ChatClient` 写了 `/ai/chat`，过程里碰到过 404、超时和代理端口问题，一并记在下面。
 
-本篇对应样例加入时间：**2026-12-16 13:57 ~ 14:23**。当天新增文件：
+新增文件：
 
-- `AIController.java`：2026-12-16 13:57
-- `AIConfig.java`：2026-12-16 14:23
+- `AIController.java`
+- `AIConfig.java`
 
-当前代码已用 `@Profile("chatgpt")` 保留，测试 ChatGPT 时再切换。
+当前代码用 `@Profile("chatgpt")` 保留，测试 ChatGPT 时再切换。默认启动仍是 `multi`。
 
 ## 工作流程
 
@@ -160,6 +142,14 @@ http://localhost:9090/ai/stream?message=用一句话介绍你自己
 http://localhost:9090/ai/customer-service?message=创始人是谁
 ```
 
+## 效果截图
+
+ChatGPT 单模型验证前，需要先切到 `chatgpt`，并保证代理和 API 额度可用。当前本机默认跑的是 `multi`，直接指定 `provider=openai` 时返回了 500，适合对照排错：
+
+![当前环境调用 openai 返回 500](images/02-openai-500.png)
+
+同一套路径在默认千问下可以正常返回，成功效果见第三篇截图。
+
 ## 排错说明
 
 | 现象 | 原因 | 处理 |
@@ -169,34 +159,6 @@ http://localhost:9090/ai/customer-service?message=创始人是谁
 | Connection refused | 代码里的代理端口没有进程在听 | 对照代理软件设置页 |
 | 429 | Key 有效，但没有 API 额度 | 到 OpenAI 控制台检查 billing |
 
-至此，ChatGPT 单模型对话样例就完成了。下一篇改走国内可直连的通义千问。
+综上，ChatGPT 单模型对话样例就完成了。下一篇改走国内可直连的通义千问。
 
-有问题可以评论区留言，或邮件联系：code_captain@163.com
-
-**关于作者**
-
-CodeCaptain/刘晔瑛，能源物联网产品公司技术副总/自由游戏全栈开发者。
-
-技术特点：极客+极致用户体验师，技术布道师。
-
-邮箱：code_captain@163.com | cavan.liu@mt-soft.com
-
-GitHub：https://github.com/Enjoy-52/Spring-AI-Initializer
-
-**版权声明**
-
-本文为原创内容，转载请注明出处：[文章链接]
-
----
-
-## 如何联系我
-
-- **评论区留言**（推荐，便于其他读者共同学习）；
-- **CSDN 博客**：[CodeCaptain](https://blog.csdn.net/mimica247706624)；
-- **系列文章导航**：[Spring AI 实战](https://github.com/Enjoy-52/Spring-AI-Initializer/tree/main/docs)
-
----
-
-**更新记录**：
-- 首次发布：2026-12-16
-- 最后修改：2026-12-22
+有问题可以联系我：code_captain@163.com
