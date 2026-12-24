@@ -17,6 +17,7 @@ import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.content.Media;
 import org.springframework.ai.image.Image;
 import org.springframework.ai.image.ImageGeneration;
 import org.springframework.ai.image.ImageModel;
@@ -26,6 +27,8 @@ import org.springframework.ai.openai.OpenAiChatOptions;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.util.MimeType;
+import org.springframework.util.MimeTypeUtils;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -36,6 +39,7 @@ import reactor.core.publisher.Flux;
 import java.io.IOException;
 import java.util.Base64;
 import java.util.List;
+import java.net.URI;
 import java.util.Set;
 
 /**
@@ -240,5 +244,53 @@ public class MultiModelAIController {
         );
 
         return response.getResult().getOutput();
+    }
+
+    /**
+     * 多模态
+     * @param message
+     * @param imageUrl
+     * @return
+     * @throws IOException
+     */
+    @GetMapping(path = "/bailian/moderation", produces = "text/plain;charset=UTF-8")
+    public String moderation(@RequestParam(value = "message", defaultValue = "你在这幅图中看到了什么？") String message,
+                                   @RequestParam(value = "imageUrl", required = false) String imageUrl) throws IOException {
+        Media media = buildVisionMedia(imageUrl);
+
+        return chatClientRegistry.getRequired("qwen").prompt()
+                .user(u ->  u.text(message).media(media))
+                .options(OpenAiChatOptions.builder()
+                        .model("qwen3-vl-plus")
+                        .temperature(0.2))
+                .call()
+                .content();
+    }
+
+    private Media buildVisionMedia(String imageUrl) throws IOException {
+        if (imageUrl != null && (imageUrl.startsWith("https://") || imageUrl.startsWith("http://"))) {
+            MimeType mimeType = imageUrl.toLowerCase().contains(".png") ? Media.Format.IMAGE_PNG : Media.Format.IMAGE_JPEG;
+
+            return Media.builder()
+                    .mimeType(mimeType)
+                    .data(URI.create(imageUrl))
+                    .build();
+        }
+
+        if (imageUrl != null && imageUrl.startsWith("data:image/")) {
+            String mime = imageUrl.substring("data:".length(), imageUrl.indexOf(';'));
+
+            return Media.builder()
+                    .mimeType(MimeTypeUtils.parseMimeType(mime))
+                    .data(imageUrl)
+                    .build();
+        }
+
+        ClassPathResource localImage = new ClassPathResource("testingFile/07-text2img-cat.png");
+
+        return Media.builder()
+                .mimeType(Media.Format.IMAGE_PNG)
+                .data(localImage.getContentAsByteArray())
+                .build();
     }
 }
