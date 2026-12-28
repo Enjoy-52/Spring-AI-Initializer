@@ -58,7 +58,7 @@ public class FunctionCallController {
      * @return
      */
     @GetMapping("/fcOther")
-    public String fcOther(@RequestParam(value = "message", defaultValue = "上海外滩现在有多少人？") String message) {
+    public String fcOther(@RequestParam(value = "message", defaultValue = "复旦大学现在有多少人？") String message) {
         ToolCallback toolCallback = FunctionToolCallback.builder("locationNameFunction", new LocationNameFunction())
                 .description("查询指定地点当前人数，name为地点别名，location 为地点名称，例如上海外滩")
                 .inputType(LocationNameFunction.Request.class)
