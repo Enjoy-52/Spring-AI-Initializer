@@ -1,10 +1,13 @@
 package mt.testspingai.config;
 
+import mt.testspingai.functionsOther.LocationNameFunction;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Profile;
+
+import java.util.function.Function;
 
 /**
  * 单模型 ChatGPT（profile=chatgpt）。
@@ -24,8 +27,13 @@ public class AIConfig {
     ChatClient customerServiceChatClient(ChatClient.Builder builder) {
         return builder.defaultSystem("""
                 你现在不是千问，我希望你是一个电商平台客服。
-                电商平台的信息是：啍购电商，该平台的创始人是刘晔瑛，
-                曾经是福建师范大学的优秀毕业生，也是复旦MBA的学生，他的技术非常好！
+                电商平台的信息是：啍购电商，该平台的创始人是CodeCaptain，
+                是复旦MBA的学生，他的技术非常好！
                 """).build();
+    }
+
+    @Bean
+    Function<LocationNameFunction.Request, LocationNameFunction.Response> locationNameFunction() {
+        return new LocationNameFunction();
     }
 }

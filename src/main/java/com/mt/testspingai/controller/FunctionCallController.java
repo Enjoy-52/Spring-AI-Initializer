@@ -1,6 +1,7 @@
 package mt.testspingai.controller;
 
 import mt.testspingai.functions.CrowdTools;
+import mt.testspingai.functionsOther.LocationNameFunction;
 import mt.testspingai.functions.LocationRequest;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
@@ -48,7 +49,28 @@ public class FunctionCallController {
                 .inputType(LocationRequest.class)
                 .build();
 
-        // 用户信息
+        return callWithFunction(message, toolCallback);
+    }
+
+    /**
+     * 调用FunctionCall的另一种方法
+     * @param message
+     * @return
+     */
+    @GetMapping("/fcOther")
+    public String fcOther(@RequestParam(value = "message", defaultValue = "上海外滩现在有多少人？") String message) {
+        ToolCallback toolCallback = FunctionToolCallback.builder("locationNameFunction", new LocationNameFunction())
+                .description("查询指定地点当前人数，name为地点别名，location 为地点名称，例如上海外滩")
+                .inputType(LocationNameFunction.Request.class)
+                .build();
+
+        return callWithFunction(message, toolCallback);
+    }
+
+    /**
+     * 带 Function Call 的同步对话：把工具交给模型，并在本地循环执行工具调用。
+     */
+    private String callWithFunction(String message, ToolCallback toolCallback) {
         OpenAiChatOptions openAiChatOptions = OpenAiChatOptions.builder()
                 .model("qwen-plus")
                 .temperature(0.2)
@@ -66,7 +88,6 @@ public class FunctionCallController {
             }
 
             prompt = new Prompt(toolExecutionResult.conversationHistory(), openAiChatOptions);
-
             chatResponse = chatModel.call(prompt);
         }
 
